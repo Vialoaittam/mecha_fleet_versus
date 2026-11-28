@@ -23,16 +23,23 @@ select:disabled{opacity:.6}
 @media(max-width:600px){.combatMatchup{grid-template-columns:1fr;gap:4px}.combatVS{text-align:center}}
 
 
-/* Filmati di combattimento: pixel-art originale e overlay non bloccante per la logica. */
+/* L'arena condivide la propria trama con la mappa tattica. */
+#board{width:100%;background:#06182a url(assets/arena.webp) center/100% 100% no-repeat;border-color:#35688a;cursor:crosshair;image-rendering:auto}
+@media(min-width:901px){.game{grid-template-columns:minmax(0,clamp(456px,calc(100vh - 244px),834px)) 300px;justify-content:center}}
+.fleetArt{display:block;aspect-ratio:1;background:url(assets/fleet-sprites.webp) 0 0/500% 400% no-repeat}
+.unitHeading{display:flex;align-items:center;gap:12px}
+.unitHeading>.fleetArt,.unitHeading>svg{width:88px;flex:0 0 88px;height:88px;border:1px solid #305976;border-radius:8px}
+.unitHeading strong{font-size:16px;color:var(--text)}
 .battleOverlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:16px;background:#030a12e8;backdrop-filter:blur(5px)}
-.battleScene{width:min(740px,100%);background:radial-gradient(ellipse at 50% 15%,#27415b,#0c1724 65%);border:2px solid #517293;border-radius:14px;box-shadow:0 0 55px #000c;overflow:hidden;padding:18px}
-.battleTop{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.battleTag{font-size:11px;font-weight:800;letter-spacing:.18em;color:#f0c078}
-.battleSkip{padding:7px 11px;background:#23394d;border-color:#7891a7}
+.battleScene{width:min(740px,100%);background:linear-gradient(150deg,#102a44,#071729 75%);border:1px solid #578ab2;border-radius:14px;box-shadow:0 0 55px #000c,0 0 24px #347eba33;overflow:hidden;padding:18px}
+.battleTop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.battleTag{font-size:11px;font-weight:800;letter-spacing:.18em;color:#a3d9ff}
+.battleSkip{padding:7px 11px;background:linear-gradient(#1a507b,#12334f);border-color:#5b91b5}
 .battleDuel{display:grid;grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr);align-items:center;min-height:240px;position:relative}
 .battleActor{min-width:0;text-align:center;transition:transform .35s ease,opacity .35s ease,filter .35s ease}
-.battleActor strong{display:block;overflow-wrap:anywhere;font-size:clamp(12px,2vw,17px);margin-top:5px}
-.battleSprite{height:clamp(115px,23vw,180px);display:grid;place-items:center;filter:drop-shadow(0 7px 2px #0007)}
+.battleActor strong{display:block;overflow-wrap:anywhere;font-size:clamp(12px,2vw,17px);margin-top:5px;text-shadow:0 2px 3px #010811}
+.battleSprite{height:clamp(108px,27vw,218px);display:grid;place-items:center;filter:drop-shadow(0 5px 3px #010810)}
+.battleSprite .fleetArt{width:min(100%,clamp(108px,27vw,218px))}
 .battleSprite svg{width:100%;height:100%;min-height:0;max-width:100%;image-rendering:pixelated;overflow:visible}
 .battleDefender{grid-column:3}
 .battleDefender .battleSprite{transform:scaleX(-1)}
@@ -40,17 +47,28 @@ select:disabled{opacity:.6}
 .battleMiss .battleOutcome{color:#8ed7ff}
 .battleWeapon{text-align:center;font-size:12px;letter-spacing:.08em;color:#a9c2d8;overflow-wrap:anywhere}
 /* Preparazione, propulsione, sparo, impatto e rientro in posizione. */
-.battleDuel{background:repeating-linear-gradient(0deg,transparent 0 23px,#6ea8c00b 24px),linear-gradient(transparent 78%,#31465b55 79%,transparent 80%);isolation:isolate}
+.battleDuel{
+  background:linear-gradient(transparent 55%,#04111eae),#07182a url(assets/arena.webp) center/cover no-repeat;
+  border:1px solid #2c5877;border-radius:8px;isolation:isolate;
+}
 .battleProjectile{opacity:0;z-index:1;position:absolute;left:29%;right:23%;top:48%;height:5px;border-radius:0;box-shadow:none;background:none;transform:none;overflow:visible;pointer-events:none}
 .battleProjectile i{position:absolute;inset:0;display:block;opacity:0;background:#c4ffef;box-shadow:0 0 8px #74ffd5;transform:scaleX(0);transform-origin:left}
-.battleImpact{position:absolute;left:75%;top:43%;width:45px;height:45px;opacity:0;background:#ffedc2;clip-path:polygon(50% 0,60% 33%,100% 15%,72% 48%,100% 73%,63% 66%,50% 100%,37% 68%,0 86%,28% 51%,0 22%,39% 34%);pointer-events:none}
+.battleImpact{
+  position:absolute;left:76%;top:46%;width:clamp(32px,8vw,76px);aspect-ratio:1;opacity:0;
+  translate:-50% -50%;z-index:3;filter:drop-shadow(0 0 7px #ff471e);pointer-events:none;
+}
+.battleImpact::before{
+  content:"";display:block;width:100%;height:100%;
+  background:radial-gradient(circle,#fffce1 0 12%,#ffce70 26%,#ff612e 56%,#c92c17 84%);
+  clip-path:polygon(50% 0%,55% 36%,92% 12%,68% 43%,100% 51%,65% 57%,89% 88%,57% 67%,46% 100%,43% 65%,5% 91%,33% 56%,0 48%,38% 43%,14% 13%,45% 35%);
+}
 .battlePlaying .battleAttacker{animation:battleAdvance 2.2s ease-in-out}
 .battlePlaying .spriteThruster{animation:battleThrust .18s steps(2) 10;transform-box:fill-box;transform-origin:top}
 .battlePlaying .battleAttacker .spriteArm{animation:battleAim 2.2s steps(4);transform-origin:65px 38px}
 .battlePlaying .battleAttacker .spriteWeapon{animation:battleRecoil .18s .8s 3;transform-origin:65px 50px}
 .battlePlaying.battleHit .battleDefender{animation:battleImpact .45s 1.3s steps(5)}
 .battlePlaying.battleMiss .battleDefender{animation:battleDodge .75s 1s ease-in-out}
-.battlePlaying.battleHit .battleImpact{animation:battleSpark .45s 1.3s steps(4)}
+.battlePlaying.battleHit .battleImpact{animation:battleSpark .65s 1.25s steps(5)}
 .battlePlaying .battleOutcome{animation:battleResult .3s 1.6s forwards}
 .battlePlaying .battleProjectile{opacity:1;animation:none}
 .battlePlaying .battleProjectile i{animation:battleBeam .6s .8s ease-out}
@@ -63,11 +81,14 @@ select:disabled{opacity:.6}
 .battleStyle-melee .battleProjectile{display:none}
 .battlePlaying.battleStyle-melee .battleAttacker{animation:battleLunge 2.2s ease-in-out;position:relative;z-index:2}
 .battlePlaying.battleStyle-melee .battleAttacker .spriteWeapon{animation:battleSlash .5s .8s steps(5)}
+.battlePlaying.battleStyle-ballistic .battleAttacker .fleetArt{animation:battleRecoil .18s .7s 3}
+.battlePlaying.battleStyle-melee .battleAttacker .fleetArt{animation:battleSlashArt .5s .8s steps(5)}
 @keyframes battleAdvance{0%,100%{transform:translateX(0)}25%,65%{transform:translateX(12%) translateY(-5px)}40%,55%{transform:translateX(10%) translateY(-5px)}}
 @keyframes battleLunge{0%,100%{transform:translateX(0)}25%{transform:translateX(-5%)}45%,60%{transform:translateX(105%)}80%{transform:translateX(30%)}}
 @keyframes battleAim{0%,100%{transform:rotate(0)}30%,65%{transform:rotate(-8deg)}}
 @keyframes battleRecoil{50%{transform:translateX(-3px)}}
 @keyframes battleSlash{0%{transform:rotate(-30deg)}50%{transform:rotate(35deg)}100%{transform:rotate(0)}}
+@keyframes battleSlashArt{25%{transform:rotate(-6deg)}65%{transform:rotate(8deg)}}
 @keyframes battleThrust{50%{transform:scaleY(.6);opacity:.65}}
 @keyframes battleBeam{0%{opacity:1;transform:scaleX(0)}25%,80%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
 @keyframes battleBullet{0%{opacity:1;transform:translateX(0)}90%{opacity:1}100%{opacity:0;transform:translateX(500%)}}

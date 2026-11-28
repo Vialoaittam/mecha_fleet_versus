@@ -32,9 +32,11 @@ Lo stato vive in memoria e viene perso quando il server termina.
 | `public/index.html` | Struttura dell'interfaccia; carica `movement.js` prima di `client.js`. |
 | `public/factions.js` | Fazioni, roster e carichi di attacco per unità condivisi fra client e server. |
 | `public/client.js` | Connessione WebSocket, rendering Canvas, selezione e modalità delle azioni, pannelli e messaggi. |
-| `public/battle-animations.js` | Sprite pixel-art procedurali e animazioni locali ricavate dalle risoluzioni nel registro. Nessuna modifica al protocollo. |
+| `public/battle-animations.js` | Atlante degli sprite, riserva procedurale e animazioni ricavate dalle risoluzioni nel registro. Nessuna modifica al protocollo. |
 | `public/movement.js` | Ricerca delle caselle raggiungibili senza attraversare unità vive, condivisa tra server e browser. |
 | `public/style.css` | Layout responsive e dimensioni della mappa. |
+| `public/assets/arena.webp` | Trama esagonale condivisa da mappa e scena di combattimento. |
+| `public/assets/fleet-sprites.webp` | Atlante delle venti unità, in quattro righe da cinque celle di 192 × 192 pixel. |
 | `tests/server.test.js` | Test HTTP e partite con server separati e client WebSocket reali. |
 | `tests/client.test.js` | Test degli eventi del client con un DOM minimale; non simulano il rendering del browser. |
 | `package.json`, `package-lock.json` | Comandi npm e dipendenze riproducibili. |
