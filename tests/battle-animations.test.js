@@ -1,6 +1,6 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
-const {spriteSvg, eventsFromStates, attackStyle} = require("../public/battle-animations.js");
+const {spriteSvg, spriteFrame, eventsFromStates, attackStyle} = require("../public/battle-animations.js");
 const {factions, buildRoster} = require("../public/factions.js");
 
 test("sprite 2D riproducibili e diversi per tutte le 20 unità", () => {
@@ -13,6 +13,15 @@ test("sprite 2D riproducibili e diversi per tutte le 20 unità", () => {
     assert.match(svg, /^<svg /);
     assert.match(svg, /viewBox="0 0 96 96"/);
   }
+});
+
+test("ogni unità usa la propria cella dell'atlante", () => {
+  for (const [row, faction] of factions.entries()) {
+    for (const [column, unit] of buildRoster(faction.id).entries()) {
+      assert.deepEqual(spriteFrame(unit), [column, row]);
+    }
+  }
+  assert.equal(spriteFrame({name:"Unità sconosciuta"}), null);
 });
 
 test("nomi non fidati non finiscono nel markup SVG", () => {
@@ -92,14 +101,15 @@ test("riproduzione, salto, contrattacco, reset e movimento ridotto", () => {
     const overlays=[],timers=new Map(); let sequence=0;
     function node() {
       const children=new Map();
-      return {textContent:"",innerHTML:"",className:"",classList:{add(){}},setAttribute(){},
+      const el={textContent:"",innerHTML:"",className:"",classList:{add(name){el.className+=" "+name;}},setAttribute(){},
         querySelector(selector){if(!children.has(selector))children.set(selector,node());return children.get(selector);},
         querySelectorAll(){return [this.querySelector("left"),this.querySelector("right")];},
         addEventListener(event,fn){this[event]=fn;},remove(){overlays.splice(overlays.indexOf(this),1);}};
+      return el;
     }
     const context=vm.createContext({document:{createElement:node,body:{appendChild(el){overlays.push(el);}}},
       setTimeout(fn,ms){const id=++sequence;timers.set(id,{fn,ms});return id;},
-      clearTimeout(id){timers.delete(id);},requestAnimationFrame(fn){fn();},matchMedia(){return {matches:reduced};}});
+      clearTimeout(id){timers.delete(id);},requestAnimationFrame(){},matchMedia(){return {matches:reduced};}});
     vm.runInContext(fs.readFileSync(require.resolve("../public/battle-animations.js"),"utf8"),context);
     const a={...buildRoster("gundam00")[1],id:"a"},b={...buildRoster("codegeass")[2],id:"b"};
     const previous={started:true,pendingAttack:{attackerId:"a",targetId:"b"},units:[a,b],log:[]};
@@ -107,6 +117,7 @@ test("riproduzione, salto, contrattacco, reset e movimento ridotto", () => {
       "Guren usa Slash Harken Rush su Exia: 1200 danni.","Exia usa GN Sword su Guren: 4200 danni."]};
     context.MechBattle.onState(previous,current);
     assert.equal(overlays.length,1);
+    assert.match(overlays[0].className,/battlePlaying/);
     assert.match(overlays[0].className,/battleStyle-melee/);
     assert.equal([...timers.values()][0].ms,reduced?250:2400);
     overlays[0].querySelector(".battleSkip").click();

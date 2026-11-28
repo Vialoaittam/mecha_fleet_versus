@@ -4,6 +4,14 @@ const canvas=$("board"), ctx=canvas.getContext("2d");
 let ws=null, myId=null, players=[], state=null, selected=null, joined=false, joining=false, obstacles=[];
 const TILE=40, SIZE=20;
 const unitIcons=new Map();
+const battle=typeof MechBattle==="undefined"?null:MechBattle;
+if(battle?.spriteSheet){
+  battle.spriteSheet.onload=()=>{
+    if(!state?.started)return;
+    draw();
+    renderUnit();
+  };
+}
 
 function connect(){
   const proto=location.protocol==="https:"?"wss:":"ws:";
@@ -133,7 +141,7 @@ function draw(){
   const side=SIZE*TILE;
   ctx.clearRect(0,0,side,side);
   ctx.lineWidth=1;
-  ctx.strokeStyle="#8bc4e04d";
+  ctx.strokeStyle="#8bc4e033";
   ctx.beginPath();
   for(let i=1;i<SIZE;i++){
     const line=i*TILE+0.5;
@@ -166,16 +174,19 @@ function draw(){
     ctx.strokeStyle=own?"#bde3ff":"#ffd0d0";
     ctx.lineWidth=2;
 
-    // Sulla mappa mostra la testa dei mecha; navi e carri mantengono
-    // una sagoma intera. Le immagini sono memorizzate per evitare ricreazioni.
+    // Durante il caricamento dell'atlante usa le icone procedurali in cache.
     const key=String(u.name||"")+":"+u.type;
-    if(typeof MechBattle!=="undefined" && typeof Image!=="undefined"){
+    const frame=battle?.loadedSpriteFrame(u);
+    if(frame){
+      const [column,row]=frame, size=battle.spriteSize;
+      ctx.drawImage(battle.spriteSheet,column*size,row*size,size,size,x+2,y,36,36);
+    }else if(battle && typeof Image!=="undefined"){
       if(!unitIcons.has(key)){
         const icon=new Image();
         unitIcons.set(key,icon);
         icon.onload=()=>{if(state?.started)draw();};
         icon.src="data:image/svg+xml;charset=utf-8,"+
-          encodeURIComponent(MechBattle.spriteSvg(u,true));
+          encodeURIComponent(battle.spriteSvg(u,true));
       }
       const icon=unitIcons.get(key);
       if(icon.complete && icon.naturalWidth>0)ctx.drawImage(icon,x+5,y+3,30,29);
@@ -193,15 +204,16 @@ function draw(){
     ctx.fillStyle="#65d995";
     ctx.fillRect(x+4,y+34,32*(u.hp/u.maxHp),4);
 
-    ctx.fillStyle="#e8f0fa";
-    ctx.font="10px system-ui";
-    ctx.textAlign="center";
-    ctx.fillText(
-      u.type==="ship"?"CS":
-      u.type==="support"?"SUP":
-      String(u.id.match(/m(\d+)/)?.[1]||"M"),
-      x+20,y+5
-    );
+    ctx.fillStyle=own?"#68b5ff":"#ff7272";
+    ctx.fillRect(x+3,y+3,3,7);
+    ctx.fillStyle="#ecf6ff";
+    ctx.font="bold 9px system-ui";
+    ctx.textAlign="right";
+    const label=u.type==="ship"?"CS":String(u.id.match(/m(\d+)/)?.[1]||"M");
+    ctx.strokeStyle="#071525";
+    ctx.lineWidth=2;
+    ctx.strokeText(label,x+36,y+10);
+    ctx.fillText(label,x+36,y+10);
 
     if(u.acted){
       ctx.fillStyle="#111827aa";
@@ -217,7 +229,10 @@ function renderUnit(){
   if(!u){box.innerHTML='<span class="muted">Seleziona un’unità sulla mappa.</span>';return;}
   const statuses=Object.entries(u.status||{}).filter(([,active])=>active).map(([name])=>name).join(", ")||"nessuno";
   box.innerHTML=`
-    <strong>${esc(u.name)}</strong> · ${u.owner===myId?"Alleata":"Nemica"} · ${esc(u.type)}
+    <div class="unitHeading">
+      ${battle?.spriteMarkup(u)||""}
+      <div><strong>${esc(u.name)}</strong><br>${u.owner===myId?"Alleata":"Nemica"} · ${esc(u.type)}</div>
+    </div>
     <div class="stat"><div class="statTop"><span>HP</span><span>${u.hp}/${u.maxHp}</span></div>
       <div class="bar hp"><i style="width:${100*u.hp/u.maxHp}%"></i></div></div>
     <div class="stat"><div class="statTop"><span>Energia</span><span>${u.en}/${u.maxEn}</span></div>

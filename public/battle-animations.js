@@ -1,5 +1,5 @@
 // Animazioni locali: il server continua a decidere esito, danni e contrattacchi.
-// Sprite pixel-art procedurali: nessuna immagine esterna o dipendenza.
+// Gli sprite illustrati sono locali; le sagome procedurali servono da riserva.
 (function(root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -37,6 +37,24 @@
     guntank:["tank","#627c9c","#e0d0a0","cannon"],
     "core booster":["flight","#e5e9f1","#d94748","wings"]
   };
+  // Una riga per fazione, nell'ordine del catalogo.
+  const artNames=Object.keys(profiles), spriteSize=192;
+  const spriteSheet=typeof root.Image==="function"?new root.Image():null;
+  if(spriteSheet)spriteSheet.src="assets/fleet-sprites.webp";
+
+  function spriteFrame(unit) {
+    const index=artNames.indexOf(String(unit?.name||"").toLowerCase().trim());
+    return index<0?null:[index%5,Math.floor(index/5)];
+  }
+  function loadedSpriteFrame(unit) {
+    return spriteSheet?.complete&&spriteSheet.naturalWidth?spriteFrame(unit):null;
+  }
+  function spriteMarkup(unit) {
+    const frame=loadedSpriteFrame(unit);
+    if(!frame)return spriteSvg(unit);
+    const [column,row]=frame;
+    return `<span class="fleetArt" aria-hidden="true" style="background-position:${column*25}% ${row*100/3}%"></span>`;
+  }
   function profile(unit) {
     const name=String(unit?.name||"").toLowerCase().trim();
     return profiles[name] || profiles[Object.keys(profiles).find(k=>name.includes(k))] ||
@@ -239,7 +257,7 @@
     const event = queue.shift();
     const reduced = !!root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     overlay = document.createElement("div");
-    overlay.className = "battleOverlay battleStyle-" + attackStyle(event) + (event.hit ? " battleHit" : " battleMiss");
+    overlay.className = "battleOverlay battlePlaying battleStyle-" + attackStyle(event) + (event.hit ? " battleHit" : " battleMiss");
     overlay.setAttribute("role", "status");
     overlay.setAttribute("aria-live", "polite");
     // Solo markup statico; nomi e descrizioni vengono assegnati con textContent.
@@ -250,8 +268,8 @@
       '<div class="battleProjectile"><i></i><i></i><i></i></div><div class="battleImpact"></div><div class="battleActor battleDefender"><div class="battleSprite"></div><strong></strong></div></div>' +
       '<div class="battleOutcome"></div><div class="battleWeapon"></div></div>';
     const [left, right] = overlay.querySelectorAll(".battleActor");
-    left.querySelector(".battleSprite").innerHTML = spriteSvg(event.attacker);
-    right.querySelector(".battleSprite").innerHTML = spriteSvg(event.defender);
+    left.querySelector(".battleSprite").innerHTML = spriteMarkup(event.attacker);
+    right.querySelector(".battleSprite").innerHTML = spriteMarkup(event.defender);
     left.querySelector("strong").textContent = event.attacker.name;
     right.querySelector("strong").textContent = event.defender.name;
     overlay.querySelector(".battleWeapon").textContent =
@@ -260,11 +278,6 @@
       event.hit ? event.damage + " DANNI" : "COLPO EVITATO";
     overlay.querySelector(".battleSkip").addEventListener("click", finish);
     document.body.appendChild(overlay);
-    if (!reduced) {
-      root.requestAnimationFrame?.(() => overlay?.classList.add("battlePlaying"));
-    } else {
-      overlay.classList.add("battlePlaying");
-    }
     timeout = root.setTimeout(finish, reduced ? 250 : 2400);
   }
   function onState(previous, current) {
@@ -277,5 +290,6 @@
     queue = [];
     if (active) finish();
   }
-  return {hash, profile, spriteSvg, attackStyle, eventsFromStates, onState, reset};
+  return {hash, profile, spriteSvg, spriteFrame, loadedSpriteFrame, spriteMarkup, spriteSheet, spriteSize,
+    attackStyle, eventsFromStates, onState, reset};
 });

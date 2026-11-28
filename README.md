@@ -89,9 +89,8 @@ Le istruzioni per modificare, verificare e aggiornare il progetto sono in [AGENT
 ### Animazioni dei combattimenti
 
 Alla risoluzione di un attacco, tutti i client mostrano una breve scena 2D con
-sprite pixel-art generati localmente in base al nome e al ruolo delle unità
-(navi, artiglieria, unità agili e da assalto). Ogni unità del roster ha un
-aspetto riproducibile, senza immagini o librerie esterne. Il filmato mostra
+sprite originali in stile arcade. Ogni unità del roster ha una propria
+illustrazione, usata anche sulla mappa e nel pannello di selezione. Il filmato mostra
 arma, bersaglio, colpo o schivata, danno e contrattacco eventuale. Il pulsante
 **Salta animazione** permette di tornare subito alla mappa; la preferenza di
 sistema per il movimento ridotto viene rispettata.
@@ -100,13 +99,11 @@ La scena è **solo visiva**: il server calcola l'esito e invia i nuovi HP
 prima che l'animazione inizi. Il modulo `public/battle-animations.js` ricava
 gli eventi dai nuovi messaggi del registro e non cambia il protocollo WebSocket.
 
-### Sprite dettagliati e coreografie (richiesta del 4 novembre 2026)
+### Sprite e coreografie
 
-I venti personaggi usano ora una griglia pixel 96×96 con piastre sfaccettate,
-riflessi, ombre, giunture, ottiche e armamenti distinti. Le navi hanno ponte,
-hangar e batterie; Guntank mantiene i cingoli e Core Booster è un velivolo.
-In mappa si vedono i volti dei mecha e le sagome complete di navi e velivolo.
-Sono interpretazioni originali, senza immagini ufficiali o dipendenze aggiuntive.
+Le venti illustrazioni mettono in risalto piastre, giunture, ottiche e armamenti.
+L'atlante WebP viene servito con il gioco. Durante il caricamento sono disponibili
+le sagome procedurali, con icone ritagliate per la mappa.
 
 Le scene durano circa 2,4 secondi per attacco e distinguono quattro coreografie
 secondo lo slot dell'arma: assalto e fendente, raffica con tre proiettili, raggio,
