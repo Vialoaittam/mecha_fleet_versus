@@ -35,6 +35,7 @@ Lo stato vive in memoria e viene perso quando il server termina.
 | `public/battle-animations.js` | Sprite pixel-art procedurali e animazioni locali ricavate dalle risoluzioni nel registro. Nessuna modifica al protocollo. |
 | `public/movement.js` | Ricerca delle caselle raggiungibili senza attraversare unità vive, condivisa tra server e browser. |
 | `public/style.css` | Layout responsive e dimensioni della mappa. |
+| `public/assets/arena.webp` | Trama esagonale condivisa da mappa e scena di combattimento. |
 | `tests/server.test.js` | Test HTTP e partite con server separati e client WebSocket reali. |
 | `tests/client.test.js` | Test degli eventi del client con un DOM minimale; non simulano il rendering del browser. |
 | `package.json`, `package-lock.json` | Comandi npm e dipendenze riproducibili. |

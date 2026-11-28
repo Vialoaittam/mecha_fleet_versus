@@ -17,13 +17,13 @@
   // spalle, ali e armi sono scelte per unità, non dal solo hash del nome.
   const profiles = {
     ptolemaios:["ship","#d9e5ef","#f49c46","wide"],
-    exia:["mecha","#e7edf7","#51b6e7","blade"],
+    exia:["mecha","#3d83ce","#a8d9ff","blade"],
     virtue:["heavy","#e9ecef","#d7a64b","cannon"],
     dynames:["mecha","#62b891","#f0f4f6","rifle"],
     kyrios:["flight","#f4a63e","#f0f4f6","wings"],
     damocles:["ship","#b5a4b9","#e2a3db","fortress"],
     gekkoei:["mecha","#292d47","#ba79db","blade"],
-    guren:["mecha","#c64147","#222938","claw"],
+    guren:["mecha","#c64147","#f08a73","claw"],
     lancelot:["mecha","#e9e5db","#cda64e","blade"],
     "sutherland sieg":["heavy","#795f8f","#d9bd5d","cannon"],
     "macross quarter":["ship","#d1e3f1","#5ca7e4","carrier"],
@@ -42,6 +42,11 @@
     return profiles[name] || profiles[Object.keys(profiles).find(k=>name.includes(k))] ||
       [unit?.type==="ship"?"ship":"mecha","#83b9d9","#efbf68","blade"];
   }
+  function shade(color, offset) {
+    const rgb=parseInt(color.slice(1),16);
+    const values=[16,8,0].map(shift=>Math.max(0,Math.min(255,((rgb>>shift)&255)+offset)));
+    return `rgb(${values.join(",")})`;
+  }
   function spriteSvg(unit, headOnly=false) {
     const [kind,base,accent,gear]=profile(unit);
     const name=String(unit?.name||"").toLowerCase().trim();
@@ -51,13 +56,13 @@
     const poly=(points,fill)=>blocks.push('<polygon points="'+points+'" fill="'+fill+'"/>');
     const group=cls=>blocks.push('<g class="'+cls+'">');
     const end=()=>blocks.push('</g>');
-    // Piastre a gradini: bordo scuro, fianco in ombra e riflesso di un pixel.
+    // Le facce delle piastre seguono una luce dall'alto a sinistra.
     function plate(x,y,w,h,color=base) {
       poly(`${x+3},${y} ${x+w-3},${y} ${x+w},${y+3} ${x+w},${y+h-3} ${x+w-3},${y+h} ${x},${y+h} ${x},${y+3}`,dark);
-      rect(x+2,y+3,w-4,h-5,color);
-      rect(x+3,y+1,w-6,2,light);
-      rect(x+w-4,y+4,2,h-7,metal);
-      rect(x+3,y+h-3,w-7,1,dark);
+      poly(`${x+2},${y+4} ${x+5},${y+1} ${x+w-4},${y+1} ${x+w-2},${y+4} ${x+w-2},${y+h-4} ${x+w-5},${y+h-2} ${x+2},${y+h-2}`,color);
+      poly(`${x+2},${y+4} ${x+5},${y+1} ${x+w-4},${y+1} ${x+w-2},${y+4} ${x+4},${y+5} ${x+2},${y+h-3}`,shade(color,55));
+      poly(`${x+w-2},${y+4} ${x+w-2},${y+h-4} ${x+w-5},${y+h-2} ${x+2},${y+h-2} ${x+5},${y+h-5} ${x+w-5},${y+h-5}`,shade(color,-45));
+      rect(x+4,y+2,Math.max(0,w-8),1,shade(color,100));
     }
     function vent(x,y,w) { for(let i=0;i<3;i++)rect(x,y+i*3,w,1,dark); }
     function engine(x,y) {
@@ -116,23 +121,29 @@
         for(let i=0;i<7;i++){plate(16+i*8,77,7,8,dark);rect(18+i*8,79,3,3,metal);}
         plate(22,63,46,13,accent);
       } else {
-        for(const [x,offset] of [[31,0],[50,-3]]){
+        for(const [x,offset] of [[27,0],[53,-4]]){
           plate(x,59+offset,13,16,metal);plate(x-1,70+offset,15,17);
-          plate(x,70+offset,13,7,accent);plate(x-4,85+offset,23,7,accent);
-          rect(x+2,79+offset,3,6,light);rect(x+9,80+offset,2,5,dark);
+          plate(x-1,69+offset,15,9,accent);plate(x-5,84+offset,24,9,base);
+          rect(x+2,79+offset,3,5,shade(base,65));rect(x+9,80+offset,2,4,dark);
         }
       }
       end();
-      plate(heavy?27:30,34,heavy?39:31,26);
-      poly("34,38 46,42 60,37 57,49 37,49",accent);
-      rect(44,42,7,5,glow);rect(46,43,3,3,light);
-      vent(34,40,6);vent(53,40,6);
+      plate(heavy?25:28,33,heavy?43:36,27);
+      poly("32,37 46,42 61,36 59,48 48,54 35,49",shade(base,-45));
+      poly("32,36 46,40 61,35 57,42 46,47 34,42",accent);
+      rect(44,47,7,5,glow);rect(46,48,3,2,light);
+      vent(34,44,5);vent(54,43,5);
       plate(34,57,25,9,metal);plate(30,62,14,9);plate(49,62,14,9);
       rect(43,58,6,5,accent);
       // Casco sfaccettato, guance, ottiche e antenne.
       plate(34,13,25,20);
       poly("34,18 40,10 53,10 59,18 54,18 51,15 41,15 38,19",base);
-      rect(37,22,19,5,dark);rect(39,23,6,2,glow);rect(49,23,5,2,glow);
+      rect(37,22,19,6,dark);
+      if(name==="guren"||name==="exia"){
+        rect(44,22,7,6,"#a75f26");rect(45,23,5,4,"#ffc45e");rect(46,23,2,2,light);
+      }else{
+        rect(39,23,6,2,glow);rect(49,23,5,2,glow);
+      }
       poly("45,24 49,24 52,31 42,31",light);rect(46,29,3,3,accent);
       rect(34,27,5,4,metal);rect(54,27,5,4,metal);
       if(gear==="vfin"||name==="exia"||name==="lancelot"){
@@ -141,9 +152,10 @@
         poly("35,18 31,3 39,11 43,17",accent);poly("53,16 62,6 59,21",accent);
       } else {rect(39,7,2,12,accent);rect(50,11,5,5,accent);}
       group("spriteArm");
-      plate(heavy?15:21,33,heavy?20:15,17,accent);
+      plate(heavy?13:17,32,heavy?22:18,17,accent);
+      rect(21,37,8,6,dark);rect(22,38,5,3,shade(base,42));
       plate(21,48,12,12,metal);plate(17,55,16,15);vent(21,59,7);
-      plate(59,33,heavy?21:15,16,accent);plate(62,47,12,12,metal);
+      plate(59,32,heavy?23:18,16,accent);plate(62,47,12,12,metal);
       plate(62,54,14,14);rect(66,64,9,6,dark);
       if(gear==="claw"){
         plate(66,47,19,26,metal);poly("78,49 89,45 85,55 82,58 87,64 84,75 77,70",light);

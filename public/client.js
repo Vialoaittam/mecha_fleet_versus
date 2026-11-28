@@ -130,21 +130,19 @@ function esc(s){
 }
 
 function draw(){
-  ctx.clearRect(0,0,800,800);
-  ctx.fillStyle="#0a121b";
-  ctx.fillRect(0,0,800,800);
-
-  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
-    ctx.fillStyle=((x+y)%2)?"#111e2a":"#142332";
-    ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
-    ctx.strokeStyle="#253748";
-    ctx.strokeRect(x*TILE,y*TILE,TILE,TILE);
-
-    if((x*7+y*13)%37===0){
-      ctx.fillStyle="#243b4b";
-      ctx.fillRect(x*TILE+13,y*TILE+13,14,14);
-    }
+  const side=SIZE*TILE;
+  ctx.clearRect(0,0,side,side);
+  ctx.lineWidth=1;
+  ctx.strokeStyle="#8bc4e04d";
+  ctx.beginPath();
+  for(let i=1;i<SIZE;i++){
+    const line=i*TILE+0.5;
+    ctx.moveTo(line,0);
+    ctx.lineTo(line,side);
+    ctx.moveTo(0,line);
+    ctx.lineTo(side,line);
   }
+  ctx.stroke();
 
   if(!state)return;
   const units=state.units;
@@ -152,9 +150,11 @@ function draw(){
   if(selected){
     const u=units.find(z=>z.id===selected);
     if(u&&u.hp>0&&u.owner===myId&&state.activePlayer===myId&&!state.winner&&u.move>0&&!u.moved){
-      ctx.fillStyle="#68b5ff22";
+      ctx.fillStyle="#43c4ff38";
+      ctx.strokeStyle="#6dd5ffa8";
       for(const {x,y} of reachableCells(u,units)){
-        ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+        ctx.fillRect(x*TILE+1,y*TILE+1,TILE-2,TILE-2);
+        ctx.strokeRect(x*TILE+1.5,y*TILE+1.5,TILE-3,TILE-3);
       }
     }
   }

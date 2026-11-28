@@ -103,6 +103,9 @@ test("HTTP serve il gioco e gestisce URL malformati senza terminare", { timeout:
   assert.equal(page.status, 200);
   assert.match(page.body, /client.js/);
   assert.match((await game.request("/client.js")).headers["content-type"], /javascript/);
+  const arena = await game.request("/assets/arena.webp");
+  assert.equal(arena.status, 200);
+  assert.equal(arena.headers["content-type"], "image/webp");
   assert.equal((await game.request("/assente")).status, 404);
   assert.equal((await game.request("/../package.json")).status, 403);
   assert.equal((await game.request("/%ZZ")).status, 400);

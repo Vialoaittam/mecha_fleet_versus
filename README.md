@@ -69,7 +69,7 @@ un DOM minimale, senza coprire la resa grafica nel browser.
 - Il prototipo non gestisce un timeout per la risposta difensiva: se il difensore resta collegato ma non sceglie, la partita attende. Una disconnessione equivale alla resa.
 
 ## Limiti noti del prototipo
-- La mappa usa segnaposto pixel/forme Canvas, senza asset esterni. Il menu di reazione è una reinterpretazione originale dei selettori tattici di SRW Z2, senza grafica o audio del titolo.
+- Il menu di reazione è una reinterpretazione originale dei selettori tattici di SRW Z2, con grafica originale.
 - Il prototipo usa una sola stanza per processo server e non ha codice stanza/password.
 - Gli attacchi usano armatura fissa e probabilità di colpo; non ci sono ancora coperture o linee di vista.
 - La volontà sblocca le armi speciali a VT 120.
@@ -114,3 +114,7 @@ salva speciale. Includono propulsori, avanzamento e rientro, mira, rinculo,
 impatto o schivata; l'eventuale contrattacco segue l'attacco. La preferenza di
 movimento ridotto mostra un risultato statico per 250 ms. **Salta animazione**
 passa alla scena successiva, se presente. I calcoli del server restano invariati.
+
+L'arena ha una trama esagonale blu anche nella scena di duello, con un lampo
+arancione sui colpi a segno. La mappa sovrappone la griglia quadrata alla trama
+per indicare le caselle di movimento.
